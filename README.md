@@ -13,8 +13,9 @@ reported as not checked, never guessed.
 
 ## Status
 
-**Staged locally only — NOT pushed to GitHub, NOT released, NOT submitted
-to the Chrome Web Store.** The public repo is
+**Pushed to GitHub (commit 4a6c539c, 2026-12-05) — v1.0.0 source on main;
+release with the installable ZIP follows. NOT submitted to the Chrome
+Web Store yet.** The public repo is
 https://github.com/iadeshchandra/syncops-seo-lens (created empty
 2026-12-05). Store submission, the console record and the site page are
 separate, owner-hand steps — see `test/OWNER-TEST.md` and
