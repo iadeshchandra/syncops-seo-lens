@@ -1,4 +1,4 @@
-# SEO Lens v1.0.0 — Owner test sheet
+# SEO Lens v1.0.1 — Owner test sheet
 
 For the owner, in his own Chrome. Nothing here needs a terminal.
 
@@ -41,14 +41,13 @@ For the owner, in his own Chrome. Nothing here needs a terminal.
   the screen.
 - Anything that should be added or removed before the store listing
   goes in.
-- If everything looks right: "SEO Lens V1 looks good — push it",
-  and Muse handles the GitHub push + release from the main chat
-  (announce-wait-fire: the approval card is announced first and fired
-  only while you are watching).
+- If everything looks right: "SEO Lens V1 looks good" — the source is
+  already on GitHub and v1.0.1 is released; anything the test finds
+  goes into a v1.0.2 fix round.
 
-## What the automated tests already proved (94 checks, all green)
+## What the automated tests already proved (104 checks, all green)
 
-- Manifest: MV3, v1.0.0, exactly the 5 permissions, real PNG icons.
+- Manifest: MV3, v1.0.1, exactly the 5 permissions, real PNG icons.
 - Features: fail-open — everything free with no console config.
 - The analyzer against three fixture pages: a healthy page (0 fixes),
   a broken page (every core failure named, fixes in impact order), and

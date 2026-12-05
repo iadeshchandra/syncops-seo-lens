@@ -1,5 +1,5 @@
 /*
- * SEO Lens by SyncOps — page analyzer (v1.0.0).
+ * SEO Lens by SyncOps — page analyzer (v1.0.1).
  *
  * Pure function: analyze(snapshot) -> report. No DOM, no chrome API,
  * no network, no storage — so it runs identically in the popup, the
@@ -216,7 +216,8 @@
     if (sm.checked) {
       if (sm.present) {
         var inMap = sm.listsPage === true ? ' This page is listed in it.' :
-          (sm.listsPage === false ? ' This page is NOT listed in it — search engines may still find it by links, but the sitemap is not helping.' : '');
+          (sm.listsPage === false ? ' This page is NOT listed in it — search engines may still find it by links, but the sitemap is not helping.' :
+          (sm.isIndex ? ' This is a sitemap index — it lists other sitemaps, not pages, so this check cannot tell whether the page is listed.' : ''));
         add('Indexability', 'sitemap', sm.listsPage === false ? 'warning' : 'pass',
           sm.present ? 'Sitemap found' + (sm.listsPage === false ? ' — but this page is not in it' : '') : 'Sitemap found',
           'Sitemap: ' + (sm.url || '') + '.' + inMap,
@@ -435,11 +436,17 @@
         'The page may load tags directly instead of through GTM — that is a choice, not an error.');
     }
     if (ga4Ids.length > 0) {
-      add('Tracking', 'ga4', 'pass', 'GA4 found: ' + ga4Ids.join(', '),
-        (tr.ga4Fired ? 'A GA4 request was seen in the resource log, so it is firing, not just installed.' : 'Installed, but no GA4 request was seen in the resource log — it may be blocked, held by consent, or not yet fired.'));
-      if (!tr.ga4Fired) {
-        add('Tracking', 'ga4-not-firing', 'warning', 'GA4 is installed but no GA4 request was seen',
-          'A tag whose script sits on the page but never fires is reported as present but not running — never counted as working.',
+      /* Installed is not working: a GA4 tag that never fires is a
+       * warning, not a pass — Meta, TikTok and Pinterest already do
+       * it this way. (Audit 2026-12-05: the old code passed GA4 here
+       * and warned separately, so the pass count counted a tag that
+       * was not working.) */
+      if (tr.ga4Fired) {
+        add('Tracking', 'ga4', 'pass', 'GA4 found: ' + ga4Ids.join(', '),
+          'A GA4 request was seen in the resource log, so it is firing, not just installed.');
+      } else {
+        add('Tracking', 'ga4', 'warning', 'GA4 is installed but no GA4 request was seen',
+          'GA4 found: ' + ga4Ids.join(', ') + '. A tag whose script sits on the page but never fires is reported as present but not running — never counted as working. It may be blocked, held by consent, or not yet fired.',
           'Check consent, ad blockers, and whether the tag is meant to fire on this page.', 'medium');
       }
     } else {
@@ -520,7 +527,7 @@
     };
 
     return {
-      version: '1.0.0',
+      version: '1.0.1',
       url: pageUrl, host: pageHost, checkedAt: new Date().toISOString(),
       title: title, description: desc,
       wordCount: typeof snap.wordCount === 'number' ? snap.wordCount : null,

@@ -1,5 +1,5 @@
 /*
- * SEO Lens by SyncOps — report formatter (v1.0.0).
+ * SEO Lens by SyncOps — report formatter (v1.0.1).
  *
  * Pure functions over the report object from seo.js: a plain-text
  * report (copy / share) and a one-line summary. No DOM, no chrome

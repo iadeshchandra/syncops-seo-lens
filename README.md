@@ -1,4 +1,4 @@
-# SEO Lens by SyncOps — Chrome extension (v1.0.0)
+# SEO Lens by SyncOps — Chrome extension (v1.0.1)
 
 **SEO + tracking in plain words.** One click shows what search and social
 see on the page you are viewing — title, meta, headings, canonical, Open
@@ -13,24 +13,34 @@ reported as not checked, never guessed.
 
 ## Status
 
-**Pushed to GitHub (commit 4a6c539c, 2026-12-05) — v1.0.0 source on main;
-release with the installable ZIP follows. NOT submitted to the Chrome
-Web Store yet.** The public repo is
-https://github.com/iadeshchandra/syncops-seo-lens (created empty
+**Pushed to GitHub; v1.0.1 released 2026-12-05 —
+https://github.com/iadeshchandra/syncops-seo-lens/releases/tag/v1.0.1
+(ZIP 32,932 B). NOT submitted to the Chrome Web Store yet.** The public
+repo is https://github.com/iadeshchandra/syncops-seo-lens (created empty
 2026-12-05). Store submission, the console record and the site page are
 separate, owner-hand steps — see `test/OWNER-TEST.md` and
 `store/STORE-LISTING.md`.
 
+**v1.0.1 fixes the v1.0.0 audit findings** — see
+`AUDIT-V1.0.0-2026-12-05.md`. The claims-vs-code audit found and fixed
+one blocking bug (the collector never returned its snapshot in real
+Chrome, so the v1.0.0 ZIP showed "returned nothing" on every page)
+plus false-claim and false-positive fixes. The code is now 104/104
+checks green. The live v1.0.0 release carried the pre-audit ZIP; v1.0.1
+replaces it.
+
 ## What V1 checks
 
 - **Basics:** title + length/truncation guidance, meta description,
-  canonical (self / missing / conflicting), headings in document order.
+  canonical (self / missing / conflicting), headings (one clear H1,
+  levels in order).
 - **Indexability:** robots meta, X-Robots-Tag, robots.txt, sitemap
   (presence and whether this page is listed).
-- **Social:** Open Graph + Twitter/X cards with a real visual preview
-  (Google snippet + social card).
-- **Schema:** JSON-LD readable, validated, types listed, with copy.
-- **Images:** alt coverage, dimensions.
+- **Social:** Open Graph card with a real visual preview (Google
+  snippet + social card; the card is one shared preview, not one per
+  network).
+- **Schema:** JSON-LD readable, validated, types listed.
+- **Images:** alt coverage, width/height attributes.
 - **Links:** internal/external, follow/nofollow, empty links, links
   with no text, broken same-site links (HEAD-checked, capped at 20;
   cross-site links are listed, never fetched).
@@ -66,8 +76,10 @@ separate, owner-hand steps — see `test/OWNER-TEST.md` and
 `activeTab`, `scripting`, `storage`, `sidePanel`, `contextMenus`.
 No standing host access — host permissions exist only as
 `optional_host_permissions` (http/https). No `host_permissions`, no
-`webRequest`, no `tabs`, no `cookies`. Nothing is sent anywhere:
-no server, no analytics, no account. The last audit lives in
+`webRequest`, no `tabs`, no `cookies`. Nothing is sent anywhere, with
+one exception: the social preview loads the page's Open Graph image
+from wherever it is hosted, so that image host sees one image request.
+No server, no analytics, no account. The last audit lives in
 `chrome.storage.session` so the report page and side panel can show it;
 it clears when the browser closes.
 
@@ -77,7 +89,7 @@ it clears when the browser closes.
 node test/run-checks.mjs
 ```
 
-94 checks, no dependencies: manifest + icons, features fail-open,
+104 checks, no dependencies: manifest + icons, features fail-open,
 `seo.js` end-to-end against three fixture pages (healthy, broken,
 tracking), the text report, honesty/secret greps over the shipped
 code, and a vm smoke test of `collector.js`. What the suite does NOT
@@ -94,7 +106,7 @@ see `test/OWNER-TEST.md`.
 
 | File | Job |
 |---|---|
-| `manifest.json` | MV3 manifest, v1.0.0 |
+| `manifest.json` | MV3 manifest, v1.0.1 |
 | `seo.js` | Pure analyzer (the checks) |
 | `collector.js` | Page snapshot, MAIN world |
 | `features.js` | Feature registry, fail-open |
@@ -115,7 +127,9 @@ It cannot see server-side tracking, tags inside cross-origin iframes,
 traffic, backlinks, keywords or rankings, and it says so on its face.
 A tag that is installed but never fired is reported as present but not
 running — never counted as working. Thresholds for title and description
-length are display guidance, not Google rules. There is no accuracy
+length are display guidance, not Google rules. The social preview loads
+the page's Open Graph image from its host so you can see it — that is
+the one network load outside the same-site fetches. There is no accuracy
 percentage anywhere, because no public ground-truth benchmark exists
 for checkers like this.
 

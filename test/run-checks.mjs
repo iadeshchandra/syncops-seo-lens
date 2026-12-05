@@ -2,7 +2,7 @@
  * SEO Lens by SyncOps — automated checks (node, no dependencies).
  *
  * What this proves, from disk:
- *   1. manifest.json: MV3, version 1.0.0, exactly the 5 permissions,
+ *   1. manifest.json: MV3, version 1.0.1, exactly the 5 permissions,
  *      description within the store limit, real PNG icons.
  *   2. features.js: fail-open — everything allowed with no config,
  *      with enforcement off, with a malformed config, and for an
@@ -51,7 +51,7 @@ section('manifest.json');
 const manifest = JSON.parse(readFileSync(join(root, 'manifest.json'), 'utf8'));
 check('manifest_version is 3', manifest.manifest_version === 3);
 check('name is "SEO Lens"', manifest.name === 'SEO Lens');
-check('version is 1.0.0', manifest.version === '1.0.0');
+check('version is 1.0.1', manifest.version === '1.0.1');
 check('description ≤ 132 chars (store limit)',
   typeof manifest.description === 'string' && manifest.description.length <= 132,
   'length = ' + (manifest.description || '').length);
@@ -213,7 +213,8 @@ const trk = Seo.analyze(parseFixture('fixture-tracking.html', 'https://example.c
 check('tracking page: SEO basics still pass (title, H1, OG)', hasCheck(trk, 'title', 'pass') && hasCheck(trk, 'h1', 'pass') && hasCheck(trk, 'og-image', 'pass'));
 check('tracking page: GTM container found', hasCheck(trk, 'gtm', 'pass'));
 check('tracking page: GTM loaded twice is a warning', hasCheck(trk, 'gtm-duplicate', 'warning'));
-check('tracking page: GA4 installed but not firing is a warning', hasCheck(trk, 'ga4-not-firing', 'warning'));
+check('tracking page: GA4 installed but not firing is a warning, not a pass (audit fix)',
+  hasCheck(trk, 'ga4', 'warning') && !trk.checks.some(c => c.id === 'ga4-not-firing'));
 check('tracking page: Meta installed but not firing is a warning', hasCheck(trk, 'meta', 'warning'));
 check('tracking page: Meta initialised twice is a warning', hasCheck(trk, 'meta-duplicate', 'warning'));
 check('tracking page: TikTok installed but not firing is a warning', hasCheck(trk, 'tiktok', 'warning'));
@@ -222,6 +223,62 @@ check('tracking page: duplicate-tags summary exists', hasCheck(trk, 'duplicates'
 check('tracking page: images are 78% of page weight, stated as a hint',
   trk.weight.formattedTotal === '1.7 MB' && hasCheck(trk, 'weight', 'info'),
   'weight = ' + trk.weight.formattedTotal);
+
+/* ---------- 3b. audit fixes: sitemap index + collector self-invocation + robots parser ---------- */
+section('audit fixes (2026-12-05)');
+{
+  const idxSnap = {
+    url: 'https://example.com/', title: 'x'.repeat(40), meta: { description: 'y'.repeat(100) },
+    canonicals: ['https://example.com/'], headings: [{ level: 1, text: 'Hi' }],
+    links: [], images: [], schemas: [], scripts: [], resources: [], weight: {},
+    robotsTxt: { checked: true, present: true, blocksPage: false },
+    sitemap: { checked: true, present: true, url: 'https://example.com/sitemap.xml', isIndex: true, listsPage: null },
+    rawHtml: { fetched: true, title: 'x'.repeat(40), description: 'y'.repeat(100), ogImage: '' },
+    tracking: {}
+  };
+  const idx = Seo.analyze(idxSnap);
+  check('sitemap index is reported as an index, not as "page not listed"',
+    hasCheck(idx, 'sitemap', 'pass') &&
+    idx.checks.some(c => c.id === 'sitemap' && c.detail.indexOf('sitemap index') >= 0));
+}
+{
+  const vm2 = await import('node:vm');
+  const sandbox2 = {
+    console, URL,
+    document: {
+      title: 'Stub Page', querySelectorAll: () => [], getElementsByTagName: () => [],
+      body: { innerText: 'hello stub world' }
+    },
+    location: { href: 'https://example.com/stub', hostname: 'example.com' },
+    performance: { getEntriesByType: () => [] },
+    AbortController,
+    fetch: async () => { throw new Error('no network in test'); }
+  };
+  sandbox2.window = sandbox2;
+  vm2.createContext(sandbox2);
+  const collectorSrc = readFileSync(join(root, 'collector.js'), 'utf8');
+  /* Evaluating the file itself must return the snapshot promise:
+   * chrome.scripting.executeScript returns the file's completion
+   * value, so a file that only defines the function returns
+   * undefined and every real check fails. This test failed on v1.0.0. */
+  const ret = vm2.runInContext(collectorSrc, sandbox2, { filename: 'collector.js' });
+  check('evaluating collector.js returns a promise (the file invokes itself)',
+    !!ret && typeof ret.then === 'function');
+  const snap2 = await ret;
+  check('the invoked snapshot carries the page URL and tracking object',
+    !!snap2 && snap2.url === 'https://example.com/stub' && !!snap2.tracking);
+  const rb = (rt, path) => vm2.runInContext(
+    'robotsBlocksPage(' + JSON.stringify(rt) + ', ' + JSON.stringify(path) + ')', sandbox2);
+  check('robots parser: Disallow: / blocks a page', rb('User-agent: *\nDisallow: /', '/about') === true);
+  check('robots parser: Disallow: /collapse? does NOT block / (HN false-fail case)',
+    rb('User-agent: *\nDisallow: /collapse?\nDisallow: /login', '/') === false);
+  check('robots parser: Disallow: /blog/ blocks /blog/post', rb('User-agent: *\nDisallow: /blog/', '/blog/post') === true);
+  check('robots parser: Allow: /about beats Disallow: / (longest match)',
+    rb('User-agent: *\nDisallow: /\nAllow: /about', '/about') === false);
+  check('robots parser: empty Disallow allows everything', rb('User-agent: *\nDisallow:', '/about') === false);
+  check('robots parser: rules for another agent do not apply',
+    rb('User-agent: Googlebot\nDisallow: /\n\nUser-agent: *\nDisallow: /private', '/about') === false);
+}
 
 /* ---------- 4. format.js ---------- */
 section('format.js — plain-text report');
@@ -236,8 +293,9 @@ check('text report ends at the Deep Test door, extension complete without it',
 
 /* ---------- 5. honesty + secret greps over shipped code ---------- */
 section('shipped code — honesty and secret-clean greps');
-const shippedJs = ['seo.js', 'format.js', 'features.js', 'ui.js', 'popup.js', 'panel.js', 'report-page.js', 'background.js'];
+const shippedJs = ['seo.js', 'format.js', 'features.js', 'popup.js', 'panel.js', 'report-page.js', 'background.js'];
 const shippedSrc = shippedJs.map(f => readFileSync(join(root, f), 'utf8')).join('\n');
+const uiSrc = readFileSync(join(root, 'ui.js'), 'utf8');
 check('no numeric score in shipped code', !/score\s*[:=]\s*\d|out of 100|\/100/.test(shippedSrc));
 check('no headline accuracy percentage claimed', !/accuracy[^.]{0,40}\d+\s*%|98%|99%/.test(shippedSrc));
 check('no fake speed/Lighthouse score', !/lighthouse score|PageSpeed score|performance score/i.test(shippedSrc));
@@ -245,8 +303,11 @@ check('no traffic/backlinks/keywords/ranking claims (only the explicit disclaime
   !/backlink (audit|checker|analysis|report)|keyword rankings?|search volume (data|checker)|traffic estimate|your (backlinks|keywords|rankings)/i.test(shippedSrc) &&
   shippedSrc.includes('No traffic, backlinks, keywords, rankings or speed score'));
 check('no API keys, tokens or passwords in shipped code', !/api[_-]?key\s*[:=]\s*['"][^'"]+|Bearer\s+[A-Za-z0-9]|password\s*[:=]\s*['"][^'"]+|sk-[A-Za-z0-9]/i.test(shippedSrc));
-check('no network calls in popup/panel/report/background/ui/format/seo/features',
+check('no network calls in popup/panel/report/background/format/seo/features',
   !/fetch\s*\(|XMLHttpRequest|WebSocket/.test(shippedSrc));
+check('ui.js: the only network load is the Open Graph preview image (img.src), disclosed in the honesty text',
+  /img\.src\s*=/.test(uiSrc) && !/fetch\s*\(|XMLHttpRequest|WebSocket/.test(uiSrc) &&
+  uiSrc.includes('Open Graph image'));
 const collectorSrc = readFileSync(join(root, 'collector.js'), 'utf8');
 check('collector fetches only same-site resources (no literal external URL is ever fetched; platform hosts appear only as resource-log match strings)',
   !/fetch\(['"]https?:/.test(collectorSrc) && !/https:\/\//.test(collectorSrc) &&

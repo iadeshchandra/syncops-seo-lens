@@ -1,4 +1,4 @@
-/* SEO Lens — printable report page (v1.0.0). Reads the last audit from session storage; nothing is sent anywhere. */
+/* SEO Lens — printable report page (v1.0.1). Reads the last audit from session storage; nothing is sent anywhere. */
 'use strict';
 
 function $(id) { return document.getElementById(id); }

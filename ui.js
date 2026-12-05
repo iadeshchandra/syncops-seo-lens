@@ -1,5 +1,5 @@
 /*
- * SEO Lens by SyncOps — shared UI renderer (v1.0.0).
+ * SEO Lens by SyncOps — shared UI renderer (v1.0.1).
  *
  * renderReport(container, report) builds the results view used by the
  * popup and the side panel. All page-derived text is set with
@@ -125,7 +125,7 @@
     var lim = el('section', 'honesty');
     lim.appendChild(el('h2', null, 'What this check can and cannot see'));
     (report.limitations || []).forEach(function (l) { lim.appendChild(el('p', null, l)); });
-    lim.appendChild(el('p', null, 'Everything runs locally — nothing about your browsing is collected or sent anywhere. This check also fetches this site’s own robots.txt, sitemap.xml and raw HTML, and HEAD-checks same-site links, to judge them. Cross-site links are never fetched.'));
+    lim.appendChild(el('p', null, 'Everything runs locally — nothing about your browsing is collected or sent anywhere, except the social preview above, which loads the page’s Open Graph image from its host so you can see it. This check also fetches this site’s own robots.txt, sitemap.xml and raw HTML, and HEAD-checks same-site links, to judge them. Cross-site links are never fetched.'));
     container.appendChild(lim);
   }
 

@@ -1,5 +1,5 @@
 /*
- * SEO Lens by SyncOps — page snapshot collector (v1.0.0).
+ * SEO Lens by SyncOps — page snapshot collector (v1.0.1).
  *
  * Runs in the page's MAIN world, injected with chrome.scripting when
  * the user clicks "Check this page". It reads the live page and returns
@@ -18,6 +18,54 @@
  * No storage, no cookies read, no values from event parameters kept.
  * The function is async; chrome.scripting returns its resolved value.
  */
+/* ---------- robots.txt parsing (longest-match rule, *-groups only) ----------
+ * The old check tested whether the file contained the literal text
+ * "Disallow: <page path>" — so "Disallow: /collapse?" wrongly marked
+ * the homepage "/" as blocked (proven on news.ycombinator.com).
+ * This parses User-agent groups and Disallow/Allow patterns properly:
+ * "*" and "$" wildcards, and the longest matching rule wins. */
+function robotsBlocksPage(rtText, path) {
+  var lines = (rtText || '').split(/\r?\n/);
+  var groups = [], cur = null;
+  lines.forEach(function (raw) {
+    var line = raw.split('#')[0].trim();
+    if (!line) return;
+    var m = line.match(/^([A-Za-z-]+)\s*:\s*(.*)$/);
+    if (!m) return;
+    var key = m[1].toLowerCase(), val = m[2].trim();
+    if (key === 'user-agent') {
+      if (!cur || cur.sawRule) { cur = { agents: [], rules: [], sawRule: false }; groups.push(cur); }
+      cur.agents.push(val);
+    } else if (key === 'disallow' || key === 'allow') {
+      if (!cur) { cur = { agents: ['*'], rules: [], sawRule: false }; groups.push(cur); }
+      cur.sawRule = true;
+      cur.rules.push({ type: key, pattern: val });
+    }
+  });
+  function patternToRegex(p) {
+    var re = '^';
+    for (var i = 0; i < p.length; i++) {
+      var c = p[i];
+      if (c === '*') re += '.*';
+      else if (c === '$' && i === p.length - 1) re += '$';
+      else re += c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+    return new RegExp(re);
+  }
+  var bestLen = -1, blocked = false;
+  groups.forEach(function (g) {
+    if (g.agents.indexOf('*') < 0) return;
+    g.rules.forEach(function (r) {
+      if (r.pattern === '') return; /* Disallow: (empty) = allow all */
+      if (patternToRegex(r.pattern).test(path)) {
+        var plen = r.pattern.replace(/\*/g, '').length;
+        if (plen > bestLen || (plen === bestLen && r.type === 'allow')) { bestLen = plen; blocked = r.type === 'disallow'; }
+      }
+    });
+  });
+  return blocked;
+}
+
 async function collectSeoSnapshot() {
   'use strict';
   var doc = document;
@@ -259,7 +307,7 @@ async function collectSeoSnapshot() {
     if (rtResp && rtResp.ok) {
       var rtText = await rtResp.text();
       var path = new URL(pageUrl).pathname;
-      snap.robotsTxt = { checked: true, present: true, blocksPage: new RegExp('Disallow:\\s*' + path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(rtText) };
+      snap.robotsTxt = { checked: true, present: true, blocksPage: robotsBlocksPage(rtText, path) };
     } else if (rtResp) {
       snap.robotsTxt = { checked: true, present: false };
     }
@@ -279,7 +327,10 @@ async function collectSeoSnapshot() {
     var smResp = await timeoutFetch(smUrl, {}, 4000);
     if (smResp && smResp.ok) {
       var smText = await smResp.text();
-      snap.sitemap = { checked: true, present: true, url: smUrl, listsPage: smText.indexOf(pageUrl) >= 0 ? true : (smText.indexOf('<loc>') >= 0 ? false : null) };
+      /* A sitemap index lists other sitemaps, not pages — it cannot
+       * say whether this page is listed, so report that as unknown. */
+      var isIndex = smText.indexOf('<sitemapindex') >= 0;
+      snap.sitemap = { checked: true, present: true, url: smUrl, isIndex: isIndex, listsPage: isIndex ? null : (smText.indexOf(pageUrl) >= 0 ? true : (smText.indexOf('<loc>') >= 0 ? false : null)) };
     } else if (smResp) {
       snap.sitemap = { checked: true, present: false };
     }
@@ -295,9 +346,19 @@ async function collectSeoSnapshot() {
     }));
     results.forEach(function (r) {
       var link = links.find(function (l) { return l.href === r.href; });
-      if (link) link.status = (r.status === 'error' || r.status >= 400) ? 'broken' : r.status;
+      if (!link) return;
+      /* A fetch that failed, or a HEAD the server refuses (405), was
+       * never actually judged — mark it not-checked, never broken. */
+      if (r.status === 'error' || r.status === 405) link.status = 'not-checked';
+      else if (r.status >= 400) link.status = 'broken';
+      else link.status = r.status;
     });
   } catch (e) { /* link checks stay not-checked */ }
 
   return snap;
 }
+
+/* The file is injected with chrome.scripting: this call is the
+ * result executeScript returns. Without it the popup receives
+ * undefined and every check reports "returned nothing". */
+collectSeoSnapshot();

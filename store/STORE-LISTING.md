@@ -1,4 +1,4 @@
-# SEO Lens — Chrome Web Store listing pack (v1.0.0, submission-ready draft)
+# SEO Lens — Chrome Web Store listing pack (v1.0.1, submission-ready draft)
 
 Prepared for the owner's store submission. **Not submitted.** Publishing
 needs the owner's $5 one-time Chrome Web Store developer registration on
@@ -36,20 +36,22 @@ This is also the text the manifest description carries.
 >
 > The basics, with the evidence. Title and meta description with
 > lengths, and whether they are likely to be cut off in search results.
-> Headings in document order. Canonical — self-referencing, missing, or
-> pointing elsewhere. Whether the page tells search engines not to index
-> it, and whether robots.txt or the sitemap help or block it.
+> Headings — one clear H1, levels in order. Canonical — self-referencing,
+> missing, or pointing elsewhere. Whether the page tells search engines
+> not to index it, and whether robots.txt or the sitemap help or block it.
 >
-> How the page looks when shared. A Google search preview and a social
-> card preview built from the page's real Open Graph tags, so you can see
-> the missing image or the cut-off headline before your visitors do.
+> How the page looks when shared. A Google search preview and one social
+> card preview built from the page's real title, description and Open
+> Graph tags — the Google preview falls back to the page title and meta
+> description when Open Graph tags are missing — so you can see the
+> missing image or the cut-off headline before your visitors do.
 >
 > Structured data, readable. JSON-LD blocks are shown by type and
 > validated — a broken block is reported as broken, not silently ignored.
 >
 > Images and links. Which images have no alt text, which have no
-> dimensions, which links go nowhere, and which same-site links return
-> an error. Cross-site links are listed, never fetched.
+> width/height attributes, which links go nowhere, and which same-site
+> links return an error. Cross-site links are listed, never fetched.
 >
 > Rendered vs raw. The check fetches the page's raw HTML as a crawler
 > receives it and compares it with what the browser shows after
@@ -86,18 +88,22 @@ This is also the text the manifest description carries.
 > report lists the fixes in order of impact, with what each one means
 > and what to do about it.
 >
-> PRIVACY — READ LOCALLY, SENT NOWHERE
+> PRIVACY — READ LOCALLY, SENT NOWHERE (ONE EXCEPTION)
 >
 > The extension reads the page you ask it to check, locally, in your
-> browser, at the moment you click. It transmits nothing: there is no
-> server, no analytics and no account. To judge them, it also fetches
-> the checked site's own robots.txt, sitemap.xml and raw HTML, and
-> HEAD-checks that site's own links — all to the site you are checking,
-> never to SyncOps. The last check is kept in your browser's session
-> storage so the report page and side panel can show it, and is cleared
-> when the browser closes. You can verify all of this yourself: the
-> package ships with no network code beyond those same-site fetches,
-> and the permission list below is complete.
+> browser, at the moment you click. It transmits nothing to any server:
+> there is no server, no analytics and no account. To judge them, it
+> also fetches the checked site's own robots.txt, sitemap.xml and raw
+> HTML, and HEAD-checks that site's own links — all to the site you are
+> checking, never to SyncOps. One exception: the social preview loads
+> the page's Open Graph image from wherever it is hosted, so that image
+> host sees one image request — that is the only network load outside
+> the same-site fetches. The last check is kept in your browser's
+> session storage so the report page and side panel can show it, and is
+> cleared when the browser closes. You can verify all of this yourself:
+> the package makes no network calls of its own beyond those same-site
+> fetches and the Open Graph image load, and the permission list below
+> is complete.
 >
 > PERMISSIONS, IN PLAIN WORDS
 >
@@ -158,7 +164,7 @@ This is also the text the manifest description carries.
 | `storage` | One local-only use: `chrome.storage.session` holds the last check so the report page and side panel can show it; cleared when the browser closes. No sync, nothing transmitted, ever. |
 | `sidePanel` | The workspace lives in the side panel at the user's request: it opens only when the user clicks the right-click "Check this page" entry. It never opens automatically. |
 | `contextMenus` | Adds a single right-click entry, "Check this page", which opens the side-panel workspace for the page the user right-clicked. No other menu items, no background reading of pages. |
-| Host access — `optional_host_permissions` (http/https) | No host permission is held by default. Declared so the manifest matches the Pixel Lens pattern; no feature in V1 requests host access. |
+| Host access — `optional_host_permissions` (http/https) | No host permission is held by default. Declared as optional only, so the extension holds no standing access to any site; no feature in V1 requests host access. |
 
 No `host_permissions` are requested in the manifest. No `webRequest`,
 no `tabs`, no `cookies`. The background service worker only wires the
@@ -168,7 +174,7 @@ network calls.
 ## 7. Privacy Practices declarations
 
 **Privacy policy URL:** https://syncopsstudio.web.app/privacy/seo-lens
-(the page must carry the v1.0.0 text in
+(the page must carry the v1.0.1 text in
 `store/PRIVACY-POLICY.md` before submission).
 
 **Data types handled** (the extension reads these locally to run the
@@ -193,9 +199,11 @@ device):
    for lending purposes.
 
 **Transfer statement:** user data is not transferred to any third
-party — it is not transferred anywhere. Everything the extension reads
-is processed in the user's browser; the last check remains in session
-storage until the browser closes.
+party — with one exception, it is not transferred anywhere. Everything
+the extension reads is processed in the user's browser; the last check
+remains in session storage until the browser closes. The exception is
+the social preview: it loads the page's Open Graph image from its host,
+so that host sees one image request for the image itself.
 
 ## 8. Asset checklist (all captures pending the owner's Chrome sitting)
 
@@ -224,5 +232,5 @@ IDs would otherwise show; no real client data on screen.
 3. Work through the dashboard fields above in order.
 4. Review typically takes a few days.
 
-**Status: listing pack drafted for v1.0.0; developer registration and
+**Status: listing pack drafted for v1.0.1; developer registration and
 submission are the owner's steps, deliberately not started.**

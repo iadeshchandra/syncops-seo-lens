@@ -1,5 +1,5 @@
 /*
- * SEO Lens by SyncOps — background service worker (v1.0.0).
+ * SEO Lens by SyncOps — background service worker (v1.0.1).
  *
  * Two jobs, both user-initiated:
  *   1. A right-click menu entry, "Check this page with SEO Lens",

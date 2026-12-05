@@ -1,4 +1,4 @@
-/* SEO Lens by SyncOps — side panel (v1.0.0). Same check as the popup, wider view. */
+/* SEO Lens by SyncOps — side panel (v1.0.1). Same check as the popup, wider view. */
 'use strict';
 
 var lastReport = null;

@@ -1,5 +1,5 @@
 /*
- * SEO Lens by SyncOps — popup (v1.0.0).
+ * SEO Lens by SyncOps — popup (v1.0.1).
  *
  * One user gesture, one audit: inject collector.js into the active
  * tab (MAIN world), analyse the returned snapshot with seo.js, render
@@ -85,6 +85,10 @@ document.addEventListener('DOMContentLoaded', function () {
   });
   $('updatesLink').addEventListener('click', function (ev) {
     ev.preventDefault();
-    chrome.tabs.create({ url: 'https://syncopsstudio.web.app/extensions/seo-lens' });
+    /* The /extensions/seo-lens page does not exist yet (SyncOps chat
+     * builds it) — until then, updates live on the GitHub releases
+     * page, which is live today. (Audit 2026-12-05: the old link led
+     * to the site's generic homepage shell.) */
+    chrome.tabs.create({ url: 'https://github.com/iadeshchandra/syncops-seo-lens/releases' });
   });
 });

@@ -1,5 +1,5 @@
 /*
- * SEO Lens by SyncOps — feature registry + entitlement reader (v1.0.0).
+ * SEO Lens by SyncOps — feature registry + entitlement reader (v1.0.1).
  *
  * Same contract as Pixel Lens (CONSOLE-SYSTEM-SPEC-2026-12-05.md):
  * the console is the only source of truth for plans, prices and
@@ -23,8 +23,8 @@
   var FEATURES = [
     { id: 'seo_audit',       label: 'Single-page SEO audit' },
     { id: 'fix_list',        label: 'Plain-words fix list, ordered by impact' },
-    { id: 'social_preview',  label: 'Search + social previews (Google, X, Facebook, LinkedIn)' },
-    { id: 'schema_view',     label: 'Schema / JSON-LD reader with copy' },
+    { id: 'social_preview',  label: 'Search + social previews (Google snippet + Open Graph card)' },
+    { id: 'schema_view',     label: 'Schema / JSON-LD reader' },
     { id: 'tracking_lane',   label: 'Tracking lane (GTM, GA4, pixels, consent)' },
     { id: 'rendered_raw',    label: 'Rendered vs raw HTML check' },
     { id: 'link_check',      label: 'Same-site broken-link check' },
