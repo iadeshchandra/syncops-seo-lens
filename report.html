@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SEO Lens report</title>
+  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+  <main class="report-page">
+    <header>
+      <h1>SEO Lens — page check report</h1>
+      <p id="metaLine" class="host"></p>
+      <p class="q-note">Generated with SEO Lens by SyncOps. Print this page or save it as a PDF from your browser’s print dialog.</p>
+    </header>
+    <div id="actions">
+      <button id="printBtn" class="btn primary" type="button">Print / save as PDF</button>
+      <button id="copyBtn" class="btn secondary" type="button">Copy as plain text</button>
+    </div>
+    <p id="status" class="status" role="status"></p>
+    <div id="reportRoot"></div>
+    <footer class="foot">Generated with SEO Lens by SyncOps — syncopsstudio.web.app</footer>
+  </main>
+  <script src="seo.js"></script>
+  <script src="format.js"></script>
+  <script src="ui.js"></script>
+  <script src="report-page.js"></script>
+</body>
+</html>

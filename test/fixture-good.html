@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>How to Fix Slow Checkout Tracking — SyncOps</title>
+  <meta name="description" content="A plain-words guide to finding why checkout tracking under-reports, and the three checks that catch most of it before you spend more.">
+  <link rel="canonical" href="https://example.com/good-page">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="How to Fix Slow Checkout Tracking">
+  <meta property="og:description" content="A plain-words guide to finding why checkout tracking under-reports.">
+  <meta property="og:image" content="https://example.com/covers/checkout.jpg">
+  <meta property="og:url" content="https://example.com/good-page">
+  <meta property="og:site_name" content="Example Store">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How to Fix Slow Checkout Tracking">
+  <meta name="twitter:description" content="A plain-words guide to finding why checkout tracking under-reports.">
+  <meta name="twitter:image" content="https://example.com/covers/checkout.jpg">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Article","headline":"How to Fix Slow Checkout Tracking","author":{"@type":"Organization","name":"Example Store"}}
+  </script>
+  <script src="https://example.invalid/gtm.js?id=GTM-ABC123"></script>
+  <script src="https://example.invalid/fbevents.js"></script>
+</head>
+<body>
+  <h1>How to Fix Slow Checkout Tracking</h1>
+  <h2>Start with the tag, not the dashboard</h2>
+  <h3>What to look for first</h3>
+  <p>Checkout tracking fails quietly. This page explains the checks in plain words so a store owner can see what is wrong before paying for a fix.</p>
+  <img src="/images/checkout-flow.png" alt="Checkout flow diagram" width="800" height="450">
+  <img src="/images/pixel-diagram.png" alt="Where the pixel fires on the thank-you page" width="800" height="450">
+  <p>Read the <a href="/guides/tagging-basics">tagging basics guide</a> or visit <a href="https://example.org/partner" rel="noopener">our partner site</a>.</p>
+  <script type="application/json" id="fixture-snapshot">
+  {
+    "robotsTxt": {"checked": true, "present": true, "blocksPage": false},
+    "sitemap": {"checked": true, "present": true, "url": "https://example.com/sitemap.xml", "listsPage": true},
+    "rawHtml": {"fetched": true, "title": "How to Fix Slow Checkout Tracking — SyncOps", "description": "A plain-words guide to finding why checkout tracking under-reports, and the three checks that catch most of it before you spend more.", "ogImage": "https://example.com/covers/checkout.jpg", "xRobotsTag": ""},
+    "weight": {"totalBytes": 420000, "imageBytes": 180000, "scriptBytes": 90000, "thirdPartyBytes": 60000},
+    "wordCount": 120,
+    "linkStatuses": {"/guides/tagging-basics": 200},
+    "resources": ["https://www.googletagmanager.com/gtm.js?id=GTM-ABC123", "https://www.google-analytics.com/g/collect?v=2&tid=G-GOOD1234", "https://www.facebook.com/tr?id=111222333444555&ev=PageView"],
+    "tracking": {
+      "gtmContainers": ["GTM-ABC123"], "gtmLoadCount": 1,
+      "ga4Ids": ["G-GOOD1234"], "adsIds": [], "ga4Fired": true,
+      "meta": {"ids": ["111222333444555"], "initCount": 1, "events": ["PageView"], "fired": true},
+      "tiktok": {"ids": [], "fired": false},
+      "pinterest": {"ids": [], "fired": false},
+      "dataLayerPresent": true, "dataLayerEvents": ["page_view"],
+      "consent": {"state": "granted", "detail": "ad_storage=granted, analytics_storage=granted"}
+    }
+  }
+  </script>
+</body>
+</html>

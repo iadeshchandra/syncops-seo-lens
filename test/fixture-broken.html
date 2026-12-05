@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Article","headline": "Broken JSON-LD,
+  </script>
+</head>
+<body>
+  <h2>A page with no title and no H1</h2>
+  <h2>Another section</h2>
+  <p>This page is deliberately broken for testing: no title, no description, no canonical, no social tags, broken structured data, images without alt text, and a link that goes nowhere.</p>
+  <img src="/images/mystery.png">
+  <img src="/images/mystery2.png" alt="">
+  <p>Click <a href="#">here</a> and read <a href="/old-page">the old page</a>.</p>
+  <script type="application/json" id="fixture-snapshot">
+  {
+    "robotsTxt": {"checked": true, "present": false},
+    "sitemap": {"checked": true, "present": false},
+    "rawHtml": {"fetched": true, "title": "", "description": "", "ogImage": "", "xRobotsTag": ""},
+    "weight": {},
+    "wordCount": 45,
+    "linkStatuses": {"/old-page": 404},
+    "resources": [],
+    "tracking": {
+      "gtmContainers": [], "gtmLoadCount": 0,
+      "ga4Ids": [], "adsIds": [], "ga4Fired": false,
+      "meta": {"ids": [], "initCount": 0, "events": [], "fired": false},
+      "tiktok": {"ids": [], "fired": false},
+      "pinterest": {"ids": [], "fired": false},
+      "dataLayerPresent": false, "dataLayerEvents": [],
+      "consent": {"state": "unknown", "detail": ""}
+    }
+  }
+  </script>
+</body>
+</html>

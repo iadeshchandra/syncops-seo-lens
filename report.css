@@ -1,0 +1,10 @@
+/* SEO Lens — printable report (v1.0.0). */
+body { width: auto; }
+.report-page { max-width: 760px; margin: 0 auto; padding: 20px; }
+.report-page h1 { font-size: 20px; }
+#actions { display: flex; gap: 8px; margin: 12px 0; }
+#actions .btn { flex: 1; }
+@media print {
+  #actions { display: none; }
+  .brandbar { display: none; }
+}

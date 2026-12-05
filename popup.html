@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SEO Lens by SyncOps</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="brandbar">
+    <svg class="mark" width="30" height="30" viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="1.5" y="1.5" width="45" height="45" rx="11" fill="#020617" stroke="#34d399" stroke-opacity="0.45" stroke-width="2"/>
+      <circle cx="21" cy="21" r="9" fill="none" stroke="#34d399" stroke-width="3.4"/>
+      <line x1="28" y1="28" x2="40" y2="40" stroke="#34d399" stroke-width="3.4" stroke-linecap="round"/>
+    </svg>
+    <div class="brandtext">
+      <h1>SEO Lens by SyncOps</h1>
+      <p class="tagline">SEO + tracking in plain words</p>
+    </div>
+  </header>
+
+  <main>
+    <p id="hostLine" class="host"></p>
+    <button id="checkBtn" class="btn primary" type="button">Check this page</button>
+    <p id="status" class="status" role="status"></p>
+
+    <div id="results" hidden>
+      <div id="reportRoot"></div>
+      <div class="export-row">
+        <button id="copyBtn" class="btn secondary" type="button">Copy report</button>
+        <button id="reportBtn" class="btn secondary" type="button">Open printable report</button>
+      </div>
+      <div class="ctas">
+        <button id="ctaBtn" class="btn primary" type="button">Get the full Deep Test — from $490</button>
+      </div>
+    </div>
+
+    <section class="honesty" aria-label="What this check can and cannot see">
+      <h2>What this check can and cannot see</h2>
+      <p>One page only, in your browser. It reads the page’s title, meta tags, headings, links, images and tracking tags, and fetches this site’s own robots.txt, sitemap.xml and raw HTML to compare what a crawler receives.</p>
+      <p class="limit">It cannot see server-side tracking, tags inside cross-origin iframes, traffic, backlinks, keywords or rankings — and it does not pretend to. There is no score here: every finding is pass, fix, check, note or not-checked, with the evidence shown. Everything runs locally — nothing is sent anywhere.</p>
+    </section>
+  </main>
+
+  <footer class="foot">SyncOps Studio — Work that proves itself.
+    <span class="services-line">We fix tracking: <a href="#" id="servicesLink">syncopsstudio.web.app/services</a></span>
+    <span class="version-line"><a href="#" id="updatesLink"><span id="versionText">v…</span> — check for updates</a></span>
+  </footer>
+
+  <script src="seo.js"></script>
+  <script src="format.js"></script>
+  <script src="ui.js"></script>
+  <script src="features.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
